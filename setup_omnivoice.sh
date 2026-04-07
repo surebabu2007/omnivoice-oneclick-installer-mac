@@ -18,6 +18,7 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
+CYAN='\033[0;36m'
 BOLD='\033[1m'
 NC='\033[0m' # No Color
 
@@ -25,7 +26,7 @@ NC='\033[0m' # No Color
 PYTHON_VERSION="3.10.14"
 VENV_DIR="omnivoice-env"
 MODEL_ID="k2-fsa/OmniVoice"
-PORT=8001
+PORT=8000
 HOST="127.0.0.1"  # localhost only — not exposed to internet
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -36,9 +37,19 @@ print_err()  { echo -e "${RED}❌ $1${NC}"; }
 print_info() { echo -e "   ${YELLOW}$1${NC}"; }
 
 echo ""
-echo -e "${BOLD}╔════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}║     OmniVoice Setup — macOS Apple M    ║${NC}"
-echo -e "${BOLD}╚════════════════════════════════════════╝${NC}"
+echo -e "${CYAN}${BOLD}╔══════════════════════════════════════════════════╗${NC}"
+echo -e "${CYAN}${BOLD}║                                                  ║${NC}"
+echo -e "${CYAN}${BOLD}║    ███████╗██╗   ██╗██████╗  █████╗ ██╗          ║${NC}"
+echo -e "${CYAN}${BOLD}║    ██╔════╝██║   ██║██╔══██╗██╔══██╗██║          ║${NC}"
+echo -e "${CYAN}${BOLD}║    ███████╗██║   ██║██████╔╝███████║██║          ║${NC}"
+echo -e "${CYAN}${BOLD}║    ╚════██║██║   ██║██╔══██╗██╔══██║██║          ║${NC}"
+echo -e "${CYAN}${BOLD}║    ███████║╚██████╔╝██║  ██║██║  ██║██║          ║${NC}"
+echo -e "${CYAN}${BOLD}║    ╚══════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝          ║${NC}"
+echo -e "${CYAN}${BOLD}║                                                  ║${NC}"
+echo -e "${CYAN}${BOLD}║       OmniVoice Setup — macOS Apple Silicon      ║${NC}"
+echo -e "${CYAN}${BOLD}║       ▶  youtube.com/@suraiverse                 ║${NC}"
+echo -e "${CYAN}${BOLD}║                                                  ║${NC}"
+echo -e "${CYAN}${BOLD}╚══════════════════════════════════════════════════╝${NC}"
 echo ""
 
 # ── Check: Execute permission (self-fix) ──────────────────────────────────────
@@ -180,14 +191,17 @@ fi
 # ── Port Check ────────────────────────────────────────────────────────────────
 print_step "Checking port $PORT availability..."
 if lsof -iTCP:$PORT -sTCP:LISTEN &>/dev/null; then
-    print_warn "Port $PORT is already in use!"
-    print_info "Trying port 8002..."
-    PORT=8002
+    EXISTING_PID=$(lsof -iTCP:$PORT -sTCP:LISTEN -t)
+    EXISTING_CMD=$(ps -p "$EXISTING_PID" -o comm= 2>/dev/null || echo "unknown")
+    print_warn "Port $PORT is in use by process: $EXISTING_CMD (PID $EXISTING_PID)"
+    print_info "OmniVoice takes priority — killing existing process..."
+    kill -9 "$EXISTING_PID" 2>/dev/null
+    sleep 1
     if lsof -iTCP:$PORT -sTCP:LISTEN &>/dev/null; then
-        print_err "Port 8002 also in use. Please free up a port and retry."
+        print_err "Could not free port $PORT. Try running: sudo kill -9 $EXISTING_PID"
         exit 1
     fi
-    print_ok "Will use port $PORT instead"
+    print_ok "Existing process killed. Port $PORT is now free."
 else
     print_ok "Port $PORT is available"
 fi
@@ -203,6 +217,7 @@ echo -e "  ${GREEN}PyTorch:${NC}    $(python3 -c 'import torch; print(torch.__ve
 echo -e "  ${GREEN}MPS (GPU):${NC}  $(python3 -c 'import torch; print(torch.backends.mps.is_available())')"
 echo -e "  ${GREEN}Model:${NC}      $MODEL_ID"
 echo -e "  ${GREEN}Access:${NC}     http://localhost:$PORT  (local only)"
+echo -e "  ${CYAN}Tutorial:${NC}   https://www.youtube.com/@suraiverse"
 echo ""
 echo -e "  ${YELLOW}Note: First launch downloads the model if not cached.${NC}"
 echo -e "  ${YELLOW}Keep this terminal open while using OmniVoice.${NC}"

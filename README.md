@@ -15,7 +15,7 @@ A single script that installs and launches [OmniVoice](https://huggingface.co/k2
 5. Installs **PyTorch** (MPS / Apple Silicon optimized)
 6. Installs **OmniVoice**
 7. Checks model cache — downloads model on first launch (~3–5 GB)
-8. Launches the **local web UI** at `http://localhost:8001`
+8. Launches the **local web UI** at `http://localhost:8000`
 
 All steps are **idempotent** — re-running the script skips anything already installed.
 
@@ -59,7 +59,7 @@ That's it. The script handles everything automatically.
 The web UI runs at:
 
 ```
-http://localhost:8001
+http://localhost:8000
 ```
 
 It is **localhost only** — not exposed to your local network or the internet.
@@ -79,8 +79,8 @@ Press `Ctrl+C` in the terminal where the script is running.
 chmod +x setup_omnivoice.sh && ./setup_omnivoice.sh
 ```
 
-**Port 8001 already in use?**
-The script automatically tries port `8002`. If both are busy, free up a port and re-run.
+**Port 8000 already in use?**
+The script automatically kills the existing process on port `8000` and takes priority.
 
 **Slow first launch?**
 The model (~3–5 GB) downloads on first use. Keep the terminal open and wait — subsequent launches are fast.
